@@ -1,8 +1,22 @@
-import Fastify, { type FastifyInstance } from "fastify";
+import Fastify, {
+  type FastifyInstance,
+  type RouteHandlerMethod,
+} from "fastify";
 import { pageDataRpcHandler } from "@sun/ssr";
-import { mutationPostHandler } from "@sun/ssr/server";
+import {
+  mutationPostHandler,
+  type SunReply,
+  type SunRequest,
+} from "@sun/ssr/server";
 import { host, port } from "~/config.js";
 import { registerAll } from "~/registrations.js";
+
+/**
+ * Bridges a Sun request handler onto Fastify's route-handler type.
+ */
+const asRouteHandler = (
+  handler: (request: SunRequest, reply: SunReply) => Promise<void>,
+): RouteHandlerMethod => handler as unknown as RouteHandlerMethod;
 
 /**
  * Builds the Fastify app exposing the page-data and mutation RPC routes.
@@ -11,8 +25,12 @@ export function buildApp(): FastifyInstance {
   const app = Fastify({ logger: false });
 
   app.get("/health", async () => ({ ok: true }));
-  app.post("/__page-data", pageDataRpcHandler());
-  app.route({ method: "POST", url: "/*", handler: mutationPostHandler() });
+  app.post("/__page-data", asRouteHandler(pageDataRpcHandler()));
+  app.route({
+    method: "POST",
+    url: "/*",
+    handler: asRouteHandler(mutationPostHandler()),
+  });
 
   return app;
 }
