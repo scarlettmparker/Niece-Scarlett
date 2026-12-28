@@ -1,4 +1,4 @@
-export type AlertSource = "kuma" | "grafana";
+export type AlertSource = "kuma" | "grafana" | "watchdog";
 
 export type AlertSeverity = "critical" | "warning";
 

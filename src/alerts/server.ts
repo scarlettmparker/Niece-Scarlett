@@ -25,6 +25,12 @@ import {
   type Alert,
   type AlertSender,
 } from "./types.js";
+import {
+  ReachabilityWatchdog,
+  WATCHDOG_HOST,
+  WATCHDOG_PORT,
+  checkTcp,
+} from "./watchdog.js";
 
 export interface AlertServerOptions {
   token: string;
@@ -181,6 +187,22 @@ export async function startAlertServer(): Promise<RunningAlertServer> {
 
   const address = await app.listen({ host: alertHost, port: alertPort });
   console.log(`Alert server started at ${address}`);
+
+  if (!readinessError) {
+    const watchdog = new ReachabilityWatchdog({
+      check: () => checkTcp(WATCHDOG_HOST, WATCHDOG_PORT),
+      onDown: async () => {
+        await sender.send({
+          source: "watchdog",
+          key: "watchdog:windcatcher",
+          name: "Windcatcher",
+          severity: "critical",
+          summary: "Windcatcher is unreachable over the tailnet",
+        });
+      },
+    });
+    watchdog.start();
+  }
 
   return { app, address };
 }
