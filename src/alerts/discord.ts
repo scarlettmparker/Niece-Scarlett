@@ -64,10 +64,10 @@ export class DiscordAlertSender implements AlertSender {
       throw new Error("DISCORD_GUILD_ID is not set");
     }
     if (!this.options.channelId) {
-      throw new Error("ALERT_CHANNEL_ID is not set");
+      throw new Error("Alert channel is not configured");
     }
     if (!this.options.userId) {
-      throw new Error("ALERT_USER_ID is not set");
+      throw new Error("Alert user is not configured");
     }
 
     const channel = (await withRetry(() =>
@@ -103,7 +103,7 @@ export class DryRunAlertSender implements AlertSender {
 
   async validate(): Promise<void> {
     if (!this.userId) {
-      throw new Error("ALERT_USER_ID is not set");
+      throw new Error("Alert user is not configured");
     }
   }
 

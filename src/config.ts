@@ -1,10 +1,7 @@
 export {
-  alertChannelId,
-  alertCooldownSeconds,
   alertDryRun,
   alertHost,
   alertPort,
-  alertUserId,
   alertWebhookToken,
   apiKey,
   botToken,

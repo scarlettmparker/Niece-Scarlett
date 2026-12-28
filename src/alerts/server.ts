@@ -5,16 +5,18 @@ import Fastify, {
   type FastifyRequest,
 } from "fastify";
 import {
-  alertChannelId,
-  alertCooldownSeconds,
   alertDryRun,
   alertHost,
   alertPort,
-  alertUserId,
   alertWebhookToken,
   botToken,
   guildId,
 } from "~/config.js";
+import {
+  ALERT_CHANNEL_ID,
+  ALERT_COOLDOWN_MS,
+  ALERT_USER_ID,
+} from "./constants.js";
 import { AlertCooldown } from "./dedupe.js";
 import { DiscordAlertSender, DryRunAlertSender } from "./discord.js";
 import { parseGrafanaAlerts, parseKumaAlert } from "./parse.js";
@@ -149,16 +151,14 @@ export async function startAlertServer(): Promise<RunningAlertServer> {
   let readinessError: string | null = null;
   if (!alertWebhookToken) {
     readinessError = "ALERT_WEBHOOK_TOKEN is not set";
-  } else if (!alertUserId) {
-    readinessError = "ALERT_USER_ID is not set";
   }
 
   const sender: AlertSender = alertDryRun
-    ? new DryRunAlertSender(alertUserId)
+    ? new DryRunAlertSender(ALERT_USER_ID)
     : new DiscordAlertSender({
         token: botToken,
-        channelId: alertChannelId,
-        userId: alertUserId,
+        channelId: ALERT_CHANNEL_ID,
+        userId: ALERT_USER_ID,
         guildId,
       });
 
@@ -174,7 +174,7 @@ export async function startAlertServer(): Promise<RunningAlertServer> {
 
   const app = buildAlertApp({
     token: alertWebhookToken,
-    cooldownMs: Math.max(0, alertCooldownSeconds) * 1000,
+    cooldownMs: ALERT_COOLDOWN_MS,
     sender,
     getReadiness: () => readinessError,
   });
