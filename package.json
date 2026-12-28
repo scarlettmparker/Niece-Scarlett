@@ -8,6 +8,7 @@
     "dev": "tsx watch server.ts",
     "build": "tsc",
     "start": "tsx server.ts",
+    "coordinator": "tsx coordinator.ts",
     "lint": "npx eslint",
     "lint:fix": "npx eslint --fix",
     "typecheck": "tsc --noEmit",

@@ -8,6 +8,16 @@ config();
 
 export const botToken = process.env.BOT_TOKEN || "";
 export const guildId = process.env.DISCORD_GUILD_ID || "";
+export const coordinatorHost =
+  process.env.NS_COORDINATOR_HOST || "127.0.0.1";
+export const coordinatorPort = parseInt(
+  process.env.NS_COORDINATOR_PORT || "3103",
+  10,
+);
+export const coordinatorSecret = process.env.NS_COORDINATOR_SECRET || "";
+export const coordinatorStateFile =
+  process.env.NS_COORDINATOR_STATE_FILE ||
+  "/var/lib/niece-scarlett-coordinator/lease.json";
 export const graphqlEndpoint =
   process.env.GRAPHQL_ENDPOINT || "http://localhost:8083/graphql";
 export const clientId = process.env.CLIENT_ID || "niece-scarlett";

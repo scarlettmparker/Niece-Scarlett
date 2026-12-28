@@ -13,6 +13,7 @@ const config = [
       "tests/**/*.ts",
       "config.ts",
       "server.ts",
+      "coordinator.ts",
       "codegen.ts",
     ],
     languageOptions: {
