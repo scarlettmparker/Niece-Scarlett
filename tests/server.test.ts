@@ -11,6 +11,19 @@ describe("server", () => {
     await app.close();
   });
 
+  it("reports gateway status in health responses", async () => {
+    const app = buildApp(() => ({ mode: "prod", gateway: "leader" }));
+    const response = await app.inject({ method: "GET", url: "/health" });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toEqual({
+      ok: true,
+      mode: "prod",
+      gateway: "leader",
+    });
+    await app.close();
+  });
+
   it("answers the page-data RPC for an unknown pattern", async () => {
     const app = buildApp();
     const response = await app.inject({

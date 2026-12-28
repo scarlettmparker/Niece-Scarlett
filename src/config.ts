@@ -11,8 +11,10 @@ export {
   coordinatorPort,
   coordinatorSecret,
   coordinatorStateFile,
+  coordinatorUrl,
   graphqlEndpoint,
   guildId,
   host,
+  instanceMode,
   port,
 } from "../config.js";

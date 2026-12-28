@@ -11,6 +11,28 @@ import {
 import { host, port } from "~/config.js";
 import { registerAll } from "~/registrations.js";
 
+export interface ServerStatus {
+  /**
+   * The instance mode handling the gateway lease.
+   */
+  mode: string;
+  /**
+   * The current Discord gateway state.
+   */
+  gateway: string;
+}
+
+export interface RunningServer {
+  /**
+   * The running Fastify instance.
+   */
+  app: FastifyInstance;
+  /**
+   * The address the server is listening on.
+   */
+  address: string;
+}
+
 /**
  * Bridges a Sun request handler onto Fastify's route-handler type.
  */
@@ -20,11 +42,22 @@ const asRouteHandler = (
 
 /**
  * Builds the Fastify app exposing the page-data and mutation RPC routes.
+ *
+ * @param getStatus optional provider for gateway health details
+ * @return the configured Fastify app
  */
-export function buildApp(): FastifyInstance {
+export function buildApp(
+  getStatus?: () => ServerStatus,
+): FastifyInstance {
   const app = Fastify({ logger: false });
 
-  app.get("/health", async () => ({ ok: true }));
+  app.get("/health", async () => {
+    const status = getStatus?.();
+    if (status) {
+      return { ok: true, ...status };
+    }
+    return { ok: true };
+  });
   app.post("/__page-data", asRouteHandler(pageDataRpcHandler()));
   app.route({
     method: "POST",
@@ -38,12 +71,15 @@ export function buildApp(): FastifyInstance {
 /**
  * Registers the loaders and starts the Fastify server.
  *
- * @return the address the server is listening on
+ * @param getStatus optional provider for gateway health details
+ * @return the running Fastify app and its listen address
  */
-export async function startServer(): Promise<string> {
+export async function startServer(
+  getStatus?: () => ServerStatus,
+): Promise<RunningServer> {
   registerAll();
-  const app = buildApp();
+  const app = buildApp(getStatus);
   const address = await app.listen({ port, host });
   console.log(`Server started at ${address}`);
-  return address;
+  return { app, address };
 }

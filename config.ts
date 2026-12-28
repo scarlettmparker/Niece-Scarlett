@@ -18,6 +18,8 @@ export const coordinatorSecret = process.env.NS_COORDINATOR_SECRET || "";
 export const coordinatorStateFile =
   process.env.NS_COORDINATOR_STATE_FILE ||
   "/var/lib/niece-scarlett-coordinator/lease.json";
+export const coordinatorUrl = process.env.NS_COORDINATOR_URL || "";
+export const instanceMode = process.env.NS_INSTANCE_MODE || "";
 export const graphqlEndpoint =
   process.env.GRAPHQL_ENDPOINT || "http://localhost:8083/graphql";
 export const clientId = process.env.CLIENT_ID || "niece-scarlett";
