@@ -77,13 +77,18 @@ async function resolveBlog(entry: LanguageTransferEntry): Promise<ResolvedFaq | 
     if (!id) {
       return null;
     }
-    return postToFaq(
-      (await fetchLocateBlogPost(id)).data?.blogQueries.locateBlogPost ?? null
-    );
+    const result = await fetchLocateBlogPost(id);
+    if (!result.success) {
+      return null;
+    }
+    return postToFaq(result.data.blogQueries.locateBlogPost ?? null);
   }
   if (entry.typeName) {
     const result = await fetchBlogPostsByType(entry.typeName, entry.language);
-    const post = result.data?.blogQueries.listBlogPosts.items[0] ?? null;
+    if (!result.success) {
+      return null;
+    }
+    const post = result.data.blogQueries.listBlogPosts.items[0] ?? null;
     return postToFaq(post);
   }
   return null;

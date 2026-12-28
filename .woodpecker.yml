@@ -1,0 +1,24 @@
+when:
+  - event: [push, pull_request]
+
+steps:
+  - name: test
+    image: node:24-bookworm
+    commands:
+      - npm ci --no-audit --no-fund
+      - npm run lint
+      - npm run typecheck
+      - npm test
+
+  - name: deploy
+    image: woodpeckerci/plugin-trigger:1.1.1
+    settings:
+      repositories:
+        - scarlettmparker/infrastructure-as-code@main
+      token:
+        from_secret: woodpecker_token
+      params:
+        - NIECE_SCARLETT_VERSION=${CI_COMMIT_SHA}
+    when:
+      - event: push
+        branch: main
