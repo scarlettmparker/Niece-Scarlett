@@ -10,11 +10,11 @@ import {
   alertPort,
   alertSharedSecret,
   botToken,
-  guildId,
 } from "~/config.js";
 import {
   ALERT_CHANNEL_ID,
   ALERT_COOLDOWN_MS,
+  ALERT_GUILD_ID,
   ALERT_USER_ID,
 } from "./constants.js";
 import { AlertCooldown } from "./dedupe.js";
@@ -27,20 +27,43 @@ import {
 } from "./types.js";
 import {
   ReachabilityWatchdog,
-  WATCHDOG_HOST,
-  WATCHDOG_PORT,
-  checkTcp,
+  checkWindcatcher,
 } from "./watchdog.js";
 
 export interface AlertServerOptions {
+  /**
+   * The shared secret required in the X-Alert-Token header.
+   */
   token: string;
+  /**
+   * The deduplication window in milliseconds.
+   */
   cooldownMs: number;
+  /**
+   * The destination that receives normalized alerts.
+   */
   sender: AlertSender;
+  /**
+   * An optional clock for cooldown tests.
+   */
   now?: () => number;
+  /**
+   * An optional readiness error reported by the health endpoint.
+   */
   getReadiness?: () => string | null;
+  /**
+   * The logger used for delivery failures.
+   */
   logger?: Pick<Console, "error">;
 }
 
+/**
+ * Compares the configured shared secret with a request header in constant time.
+ *
+ * @param expected the configured shared secret
+ * @param provided the header value from the request
+ * @return whether the provided token matches
+ */
 function tokenMatches(expected: string, provided: string | undefined): boolean {
   if (!expected || !provided) {
     return false;
@@ -53,12 +76,24 @@ function tokenMatches(expected: string, provided: string | undefined): boolean {
   return timingSafeEqual(expectedBuffer, providedBuffer);
 }
 
+/**
+ * Builds the Fastify app that receives alert webhooks.
+ *
+ * @param options the shared secret, cooldown and sender settings
+ * @return the configured alert Fastify app
+ */
 export function buildAlertApp(options: AlertServerOptions): FastifyInstance {
   const app = Fastify({ logger: false, bodyLimit: 32 * 1024 });
   const cooldown = new AlertCooldown(options.cooldownMs);
   const now = options.now ?? Date.now;
   const logger = options.logger ?? console;
 
+  /**
+   * Rejects requests that do not carry the shared alert secret.
+   *
+   * @param request the incoming Fastify request
+   * @param reply the Fastify reply
+   */
   const authorize = async (
     request: FastifyRequest,
     reply: FastifyReply,
@@ -70,6 +105,13 @@ export function buildAlertApp(options: AlertServerOptions): FastifyInstance {
     }
   };
 
+  /**
+   * Sends normalized alerts after applying cooldown deduplication.
+   *
+   * @param alerts the normalized alerts to deliver
+   * @param reply the Fastify reply
+   * @return the HTTP reply describing delivery counts
+   */
   async function dispatch(
     alerts: Alert[],
     reply: FastifyReply,
@@ -149,10 +191,21 @@ export function buildAlertApp(options: AlertServerOptions): FastifyInstance {
 }
 
 export interface RunningAlertServer {
+  /**
+   * The running alert Fastify instance.
+   */
   app: FastifyInstance;
+  /**
+   * The address the alert listener bound to.
+   */
   address: string;
 }
 
+/**
+ * Starts the alert webhook listener and the windcatcher watchdog.
+ *
+ * @return the running Fastify app and its listen address
+ */
 export async function startAlertServer(): Promise<RunningAlertServer> {
   let readinessError: string | null = null;
   if (!alertSharedSecret) {
@@ -165,7 +218,7 @@ export async function startAlertServer(): Promise<RunningAlertServer> {
         token: botToken,
         channelId: ALERT_CHANNEL_ID,
         userId: ALERT_USER_ID,
-        guildId,
+        guildId: ALERT_GUILD_ID,
       });
 
   if (!readinessError) {
@@ -190,7 +243,7 @@ export async function startAlertServer(): Promise<RunningAlertServer> {
 
   if (!readinessError) {
     const watchdog = new ReachabilityWatchdog({
-      check: () => checkTcp(WATCHDOG_HOST, WATCHDOG_PORT),
+      check: () => checkWindcatcher(),
       onDown: async () => {
         await sender.send({
           source: "watchdog",

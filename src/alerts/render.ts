@@ -1,5 +1,13 @@
+import { EmbedBuilder } from "discord.js";
 import type { Alert } from "./types.js";
 
+/**
+ * Shortens text to fit a Discord embed limit.
+ *
+ * @param value the text to shorten
+ * @param max the maximum number of characters to keep
+ * @return the original text, or a shortened version with an ellipsis
+ */
 function truncate(value: string, max: number): string {
   if (value.length <= max) {
     return value;
@@ -7,6 +15,12 @@ function truncate(value: string, max: number): string {
   return `${value.slice(0, max - 1)}…`;
 }
 
+/**
+ * Whether a string is a valid HTTP or HTTPS URL.
+ *
+ * @param value the candidate URL
+ * @return true when the URL uses the HTTP or HTTPS protocol
+ */
 function isHttpUrl(value: string): boolean {
   try {
     const url = new URL(value);
@@ -16,34 +30,33 @@ function isHttpUrl(value: string): boolean {
   }
 }
 
+/**
+ * Builds the Discord mention, embed and allowed mentions for an alert.
+ *
+ * @param alert the normalized alert
+ * @param userId the Discord user id to mention
+ * @return the message body for a Discord channel message
+ */
 export function renderAlertMessage(alert: Alert, userId: string) {
-  const embed: {
-    title: string;
-    description: string;
-    color: number;
-    fields: { name: string; value: string; inline: boolean }[];
-    timestamp: string;
-    url?: string;
-  } = {
-    title: truncate(`${alert.name} is down`, 256),
-    description: truncate(alert.summary, 4096),
-    color: alert.severity === "critical" ? 0xdc2626 : 0xf59e0b,
-    fields: [
+  const embed = new EmbedBuilder()
+    .setTitle(truncate(`${alert.name} is down`, 256))
+    .setDescription(truncate(alert.summary, 4096))
+    .setColor(alert.severity === "critical" ? 0xdc2626 : 0xf59e0b)
+    .addFields(
       { name: "Service", value: truncate(alert.name, 1024), inline: true },
       { name: "State", value: "down", inline: true },
       { name: "Severity", value: alert.severity, inline: true },
       { name: "Source", value: alert.source, inline: true },
-    ],
-    timestamp: new Date().toISOString(),
-  };
+    )
+    .setTimestamp();
 
   if (alert.url && isHttpUrl(alert.url)) {
-    embed.url = alert.url;
+    embed.setURL(alert.url);
   }
 
   return {
     content: `<@${userId}>`,
-    embeds: [embed],
+    embeds: [embed.toJSON()],
     allowedMentions: { parse: [] as [], users: [userId] },
   };
 }

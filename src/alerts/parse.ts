@@ -2,6 +2,12 @@ import { AlertPayloadError, type Alert, type AlertSeverity } from "./types.js";
 
 type JsonRecord = Record<string, unknown>;
 
+/**
+ * Returns a plain object view of a JSON value, or null for other shapes.
+ *
+ * @param value the JSON value to inspect
+ * @return the object record, or null when value is not an object
+ */
 function asRecord(value: unknown): JsonRecord | null {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
     return null;
@@ -9,6 +15,12 @@ function asRecord(value: unknown): JsonRecord | null {
   return value as JsonRecord;
 }
 
+/**
+ * Reads a non-empty trimmed string from a JSON value.
+ *
+ * @param value the JSON value to inspect
+ * @return the trimmed string, or null when it is empty or not a string
+ */
 function readString(value: unknown): string | null {
   if (typeof value !== "string") {
     return null;
@@ -17,6 +29,12 @@ function readString(value: unknown): string | null {
   return trimmed.length > 0 ? trimmed : null;
 }
 
+/**
+ * Reads a stable string identifier from a number or non-empty string.
+ *
+ * @param value the JSON value to inspect
+ * @return the identifier text, or null when no identifier is present
+ */
 function readKeyPart(value: unknown): string | null {
   if (typeof value === "string" && value.trim().length > 0) {
     return value.trim();
@@ -27,6 +45,12 @@ function readKeyPart(value: unknown): string | null {
   return null;
 }
 
+/**
+ * Converts an Uptime Kuma webhook payload into normalized down alerts.
+ *
+ * @param payload the parsed webhook request body
+ * @return one alert when the heartbeat is down, otherwise an empty list
+ */
 export function parseKumaAlert(payload: unknown): Alert[] {
   const root = asRecord(payload);
   if (!root) {
@@ -72,6 +96,12 @@ export function parseKumaAlert(payload: unknown): Alert[] {
   ];
 }
 
+/**
+ * Converts a Grafana or Alertmanager webhook payload into firing alerts.
+ *
+ * @param payload the parsed webhook request body
+ * @return one normalized alert for each firing entry
+ */
 export function parseGrafanaAlerts(payload: unknown): Alert[] {
   const root = asRecord(payload);
   if (!root) {

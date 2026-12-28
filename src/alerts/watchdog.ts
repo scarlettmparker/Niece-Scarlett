@@ -1,32 +1,57 @@
-import net from "node:net";
-
-export const WATCHDOG_HOST = "100.64.0.1";
-export const WATCHDOG_PORT = 443;
+export const WATCHDOG_URL = "http://100.64.0.1/";
+export const WATCHDOG_TIMEOUT_MS = 5_000;
 export const WATCHDOG_INTERVAL_MS = 60_000;
 export const WATCHDOG_FAILURES_BEFORE_ALERT = 2;
 
-export function checkTcp(host: string, port: number, timeoutMs = 5_000): Promise<boolean> {
-  return new Promise((resolve) => {
-    const socket = net.connect({ host, port });
-    const finish = (ok: boolean) => {
-      socket.destroy();
-      resolve(ok);
-    };
-    socket.setTimeout(timeoutMs);
-    socket.once("connect", () => finish(true));
-    socket.once("timeout", () => finish(false));
-    socket.once("error", () => finish(false));
-  });
+/**
+ * Checks that windcatcher's tailnet HTTP listener answers a request.
+ *
+ * @param url the URL to probe
+ * @param timeoutMs the request timeout in milliseconds
+ * @return whether the request received any HTTP response
+ */
+export async function checkWindcatcher(
+  url: string = WATCHDOG_URL,
+  timeoutMs: number = WATCHDOG_TIMEOUT_MS,
+): Promise<boolean> {
+  try {
+    await fetch(url, {
+      method: "GET",
+      redirect: "manual",
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export interface WatchdogOptions {
+  /**
+   * Probes whether the watched host is reachable.
+   */
   check: () => Promise<boolean>;
+  /**
+   * Sends the down alert after the failure threshold is reached.
+   */
   onDown: () => Promise<void>;
+  /**
+   * How often the watchdog runs.
+   */
   intervalMs?: number;
+  /**
+   * How many consecutive failed probes trigger an alert.
+   */
   failuresBeforeAlert?: number;
+  /**
+   * The logger used when alert delivery fails.
+   */
   logger?: Pick<Console, "error">;
 }
 
+/**
+ * Watches an external dependency and emits one down alert per outage.
+ */
 export class ReachabilityWatchdog {
   private timer: NodeJS.Timeout | null = null;
   private failures = 0;
@@ -35,6 +60,11 @@ export class ReachabilityWatchdog {
   private readonly failuresBeforeAlert: number;
   private readonly logger: Pick<Console, "error">;
 
+  /**
+   * Creates a reachability watchdog.
+   *
+   * @param options the probe callback, alert action and timing settings
+   */
   constructor(private readonly options: WatchdogOptions) {
     this.intervalMs = options.intervalMs ?? WATCHDOG_INTERVAL_MS;
     this.failuresBeforeAlert =
@@ -42,6 +72,9 @@ export class ReachabilityWatchdog {
     this.logger = options.logger ?? console;
   }
 
+  /**
+   * Runs the first probe and schedules later probes.
+   */
   start(): void {
     if (this.timer) {
       return;
@@ -52,6 +85,9 @@ export class ReachabilityWatchdog {
     }, this.intervalMs);
   }
 
+  /**
+   * Stops the scheduled probes.
+   */
   stop(): void {
     if (this.timer) {
       clearInterval(this.timer);
@@ -59,6 +95,9 @@ export class ReachabilityWatchdog {
     }
   }
 
+  /**
+   * Runs one probe, updates the failure count and alerts on a new outage.
+   */
   async run(): Promise<void> {
     let ok = false;
     try {

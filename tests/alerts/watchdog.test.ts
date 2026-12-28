@@ -3,7 +3,7 @@ import { ReachabilityWatchdog } from "~/alerts/watchdog.js";
 
 describe("ReachabilityWatchdog", () => {
   it("alerts once after the configured number of failures", async () => {
-    let down = true;
+    const down = true;
     let alerts = 0;
     const watchdog = new ReachabilityWatchdog({
       check: async () => !down,
