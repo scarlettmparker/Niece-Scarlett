@@ -1,0 +1,101 @@
+{
+  "alerts": [
+    {
+      "annotations": {
+        "summary": "Prometheus target is down"
+      },
+      "dashboardURL": "",
+      "endsAt": "0001-01-01T00:00:00Z",
+      "fingerprint": "e80093674839ff97",
+      "generatorURL": "https://monitor.int.scarlettparker.co.uk/alerting/grafana/instance-down/view?orgId=1",
+      "labels": {
+        "alertname": "DatasourceNoData",
+        "datasource_uid": "PBFA97CFB590B2093",
+        "grafana_folder": "Homelab",
+        "ref_id": "A",
+        "rulename": "InstanceDown",
+        "severity": "critical"
+      },
+      "orgId": 1,
+      "panelURL": "",
+      "ruleUID": "instance-down",
+      "silenceURL": "https://monitor.int.scarlettparker.co.uk/alerting/silence/new?alertmanager=grafana&matcher=__alert_rule_uid__%3Dinstance-down&matcher=datasource_uid%3DPBFA97CFB590B2093&matcher=ref_id%3DA&matcher=rulename%3DInstanceDown&matcher=severity%3Dcritical&orgId=1",
+      "startsAt": "2026-12-28T17:15:20Z",
+      "status": "firing",
+      "valueString": "",
+      "values": null
+    },
+    {
+      "annotations": {
+        "summary": "Node exporter target is down"
+      },
+      "dashboardURL": "",
+      "endsAt": "0001-01-01T00:00:00Z",
+      "fingerprint": "5d10d68f5aea2558",
+      "generatorURL": "https://monitor.int.scarlettparker.co.uk/alerting/grafana/node-exporter-down/view?orgId=1",
+      "labels": {
+        "alertname": "DatasourceNoData",
+        "datasource_uid": "PBFA97CFB590B2093",
+        "grafana_folder": "Homelab",
+        "ref_id": "A",
+        "rulename": "NodeExporterDown",
+        "severity": "critical"
+      },
+      "orgId": 1,
+      "panelURL": "",
+      "ruleUID": "node-exporter-down",
+      "silenceURL": "https://monitor.int.scarlettparker.co.uk/alerting/silence/new?alertmanager=grafana&matcher=__alert_rule_uid__%3Dnode-exporter-down&matcher=datasource_uid%3DPBFA97CFB590B2093&matcher=ref_id%3DA&matcher=rulename%3DNodeExporterDown&matcher=severity%3Dcritical&orgId=1",
+      "startsAt": "2026-12-28T17:15:20Z",
+      "status": "firing",
+      "valueString": "",
+      "values": null
+    },
+    {
+      "annotations": {
+        "summary": "Root filesystem has less than 15 percent free"
+      },
+      "dashboardURL": "",
+      "endsAt": "0001-01-01T00:00:00Z",
+      "fingerprint": "df2e88bee978158f",
+      "generatorURL": "https://monitor.int.scarlettparker.co.uk/alerting/grafana/root-disk-low/view?orgId=1",
+      "labels": {
+        "alertname": "DatasourceNoData",
+        "datasource_uid": "PBFA97CFB590B2093",
+        "grafana_folder": "Homelab",
+        "ref_id": "A",
+        "rulename": "RootDiskLow",
+        "severity": "warning"
+      },
+      "orgId": 1,
+      "panelURL": "",
+      "ruleUID": "root-disk-low",
+      "silenceURL": "https://monitor.int.scarlettparker.co.uk/alerting/silence/new?alertmanager=grafana&matcher=__alert_rule_uid__%3Droot-disk-low&matcher=datasource_uid%3DPBFA97CFB590B2093&matcher=ref_id%3DA&matcher=rulename%3DRootDiskLow&matcher=severity%3Dwarning&orgId=1",
+      "startsAt": "2026-12-28T17:25:20Z",
+      "status": "firing",
+      "valueString": "",
+      "values": null
+    }
+  ],
+  "appVersion": "13.4.1",
+  "commonAnnotations": {},
+  "commonLabels": {
+    "alertname": "DatasourceNoData",
+    "datasource_uid": "PBFA97CFB590B2093",
+    "grafana_folder": "Homelab",
+    "ref_id": "A"
+  },
+  "externalURL": "https://monitor.int.scarlettparker.co.uk/",
+  "groupKey": "{}:{alertname=\"DatasourceNoData\", grafana_folder=\"Homelab\"}",
+  "groupLabels": {
+    "alertname": "DatasourceNoData",
+    "grafana_folder": "Homelab"
+  },
+  "message": "**Firing**\n\nValue: [no value]\nLabels:\n - alertname = DatasourceNoData\n - datasource_uid = PBFA97CFB590B2093\n - grafana_folder = Homelab\n - ref_id = A\n - rulename = InstanceDown\n - severity = critical\nAnnotations:\n - summary = Prometheus target is down\nSource: https://monitor.int.scarlettparker.co.uk/alerting/grafana/instance-down/view?orgId=1\nSilence: https://monitor.int.scarlettparker.co.uk/alerting/silence/new?alertmanager=grafana&matcher=__alert_rule_uid__%3Dinstance-down&matcher=datasource_uid%3DPBFA97CFB590B2093&matcher=ref_id%3DA&matcher=rulename%3DInstanceDown&matcher=severity%3Dcritical&orgId=1\n\nValue: [no value]\nLabels:\n - alertname = DatasourceNoData\n - datasource_uid = PBFA97CFB590B2093\n - grafana_folder = Homelab\n - ref_id = A\n - rulename = NodeExporterDown\n - severity = critical\nAnnotations:\n - summary = Node exporter target is down\nSource: https://monitor.int.scarlettparker.co.uk/alerting/grafana/node-exporter-down/view?orgId=1\nSilence: https://monitor.int.scarlettparker.co.uk/alerting/silence/new?alertmanager=grafana&matcher=__alert_rule_uid__%3Dnode-exporter-down&matcher=datasource_uid%3DPBFA97CFB590B2093&matcher=ref_id%3DA&matcher=rulename%3DNodeExporterDown&matcher=severity%3Dcritical&orgId=1\n\nValue: [no value]\nLabels:\n - alertname = DatasourceNoData\n - datasource_uid = PBFA97CFB590B2093\n - grafana_folder = Homelab\n - ref_id = A\n - rulename = RootDiskLow\n - severity = warning\nAnnotations:\n - summary = Root filesystem has less than 15 percent free\nSource: https://monitor.int.scarlettparker.co.uk/alerting/grafana/root-disk-low/view?orgId=1\nSilence: https://monitor.int.scarlettparker.co.uk/alerting/silence/new?alertmanager=grafana&matcher=__alert_rule_uid__%3Droot-disk-low&matcher=datasource_uid%3DPBFA97CFB590B2093&matcher=ref_id%3DA&matcher=rulename%3DRootDiskLow&matcher=severity%3Dwarning&orgId=1\n",
+  "orgId": 1,
+  "receiver": "Niece Scarlett",
+  "state": "alerting",
+  "status": "firing",
+  "title": "[FIRING:3] DatasourceNoData Homelab (PBFA97CFB590B2093 A)",
+  "truncatedAlerts": 0,
+  "version": "1"
+}

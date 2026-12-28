@@ -38,16 +38,25 @@ function isHttpUrl(value: string): boolean {
  * @return the message body for a Discord channel message
  */
 export function renderAlertMessage(alert: Alert, userId: string) {
+  const fields = [
+    { name: "Service", value: truncate(alert.name, 1024), inline: true },
+    { name: "State", value: "down", inline: true },
+    { name: "Severity", value: alert.severity, inline: true },
+    { name: "Source", value: alert.source, inline: true },
+  ];
+  if (alert.targetUrl && isHttpUrl(alert.targetUrl)) {
+    fields.push({
+      name: "Target",
+      value: truncate(alert.targetUrl, 1024),
+      inline: false,
+    });
+  }
+
   const embed = new EmbedBuilder()
     .setTitle(truncate(`${alert.name} is down`, 256))
     .setDescription(truncate(alert.summary, 4096))
     .setColor(alert.severity === "critical" ? 0xdc2626 : 0xf59e0b)
-    .addFields(
-      { name: "Service", value: truncate(alert.name, 1024), inline: true },
-      { name: "State", value: "down", inline: true },
-      { name: "Severity", value: alert.severity, inline: true },
-      { name: "Source", value: alert.source, inline: true },
-    )
+    .addFields(fields)
     .setTimestamp();
 
   if (alert.url && isHttpUrl(alert.url)) {

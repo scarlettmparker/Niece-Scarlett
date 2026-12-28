@@ -27,6 +27,10 @@ export interface Alert {
    * An optional HTTP link attached to the embed title.
    */
   url?: string;
+  /**
+   * An optional HTTP link to the monitored service target.
+   */
+  targetUrl?: string;
 }
 
 export interface AlertSender {

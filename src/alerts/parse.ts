@@ -1,3 +1,7 @@
+import {
+  GRAFANA_URL,
+  UPTIME_KUMA_URL,
+} from "./constants.js";
 import { AlertPayloadError, type Alert, type AlertSeverity } from "./types.js";
 
 type JsonRecord = Record<string, unknown>;
@@ -46,6 +50,29 @@ function readKeyPart(value: unknown): string | null {
 }
 
 /**
+ * Resolves a JSON value into an absolute HTTP or HTTPS URL.
+ *
+ * @param value the JSON value to inspect
+ * @param base an optional base URL for relative values
+ * @return the resolved URL, or null when the value is not a valid HTTP URL
+ */
+function readHttpUrl(value: unknown, base?: string): string | null {
+  const raw = readString(value);
+  if (!raw) {
+    return null;
+  }
+  try {
+    const url = base ? new URL(raw, base) : new URL(raw);
+    if (url.protocol !== "http:" && url.protocol !== "https:") {
+      return null;
+    }
+    return url.href;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Converts an Uptime Kuma webhook payload into normalized down alerts.
  *
  * @param payload the parsed webhook request body
@@ -75,14 +102,22 @@ export function parseKumaAlert(payload: unknown): Alert[] {
     readString(monitor.name) ??
     readString(root.monitorName) ??
     "Uptime Kuma monitor";
+  const monitorId =
+    readKeyPart(monitor.id) ?? readKeyPart(root.monitorId);
   const keyPart =
-    readKeyPart(monitor.id) ??
-    readKeyPart(root.monitorId) ??
+    monitorId ??
     readString(monitor.url) ??
     name;
   const summary =
     readString(heartbeat.msg) ?? readString(root.msg) ?? `${name} is down`;
-  const url = readString(monitor.url) ?? readString(root.url) ?? undefined;
+  const monitorUrl = monitorId
+    ? readHttpUrl(
+        `/dashboard/${encodeURIComponent(monitorId)}`,
+        `${UPTIME_KUMA_URL}/`,
+      ) ?? readHttpUrl(UPTIME_KUMA_URL)
+    : readHttpUrl(UPTIME_KUMA_URL);
+  const targetUrl =
+    readHttpUrl(monitor.url) ?? readHttpUrl(root.url) ?? undefined;
 
   return [
     {
@@ -91,7 +126,8 @@ export function parseKumaAlert(payload: unknown): Alert[] {
       name,
       severity: "critical",
       summary,
-      ...(url ? { url } : {}),
+      ...(monitorUrl ? { url: monitorUrl } : {}),
+      ...(targetUrl ? { targetUrl } : {}),
     },
   ];
 }
@@ -119,6 +155,10 @@ export function parseGrafanaAlerts(payload: unknown): Alert[] {
   if (!Array.isArray(root.alerts)) {
     throw new AlertPayloadError("Grafana payload is missing alerts");
   }
+
+  const grafanaBase = `${GRAFANA_URL}/`;
+  const fallbackUrl =
+    readHttpUrl(`${GRAFANA_URL}/alerting/list`) ?? undefined;
 
   const alerts: Alert[] = [];
   for (const entry of root.alerts) {
@@ -149,7 +189,11 @@ export function parseGrafanaAlerts(payload: unknown): Alert[] {
       readString(raw.fingerprint) ??
       readString(labels.instance) ??
       name;
-    const url = readString(raw.generatorURL) ?? undefined;
+    const url =
+      readHttpUrl(raw.generatorURL, grafanaBase) ??
+      readHttpUrl(raw.dashboardURL, grafanaBase) ??
+      readHttpUrl(raw.panelURL, grafanaBase) ??
+      fallbackUrl;
 
     alerts.push({
       source: "grafana",
