@@ -17,5 +17,5 @@ export const host = process.env.SERVER_HOST || "0.0.0.0";
 export const port = parseInt(process.env.SERVER_PORT || "3000", 10);
 export const alertHost = process.env.ALERT_HOST || "127.0.0.1";
 export const alertPort = parseInt(process.env.ALERT_PORT || "3010", 10);
-export const alertWebhookToken = process.env.ALERT_WEBHOOK_TOKEN || "";
+export const alertSharedSecret = process.env.ALERT_SHARED_SECRET || "";
 export const alertDryRun = process.env.ALERT_DRY_RUN === "true";

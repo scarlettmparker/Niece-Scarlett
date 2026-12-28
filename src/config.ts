@@ -2,7 +2,7 @@ export {
   alertDryRun,
   alertHost,
   alertPort,
-  alertWebhookToken,
+  alertSharedSecret,
   apiKey,
   botToken,
   clientId,

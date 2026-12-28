@@ -8,7 +8,7 @@ import {
   alertDryRun,
   alertHost,
   alertPort,
-  alertWebhookToken,
+  alertSharedSecret,
   botToken,
   guildId,
 } from "~/config.js";
@@ -149,8 +149,8 @@ export interface RunningAlertServer {
 
 export async function startAlertServer(): Promise<RunningAlertServer> {
   let readinessError: string | null = null;
-  if (!alertWebhookToken) {
-    readinessError = "ALERT_WEBHOOK_TOKEN is not set";
+  if (!alertSharedSecret) {
+    readinessError = "ALERT_SHARED_SECRET is not set";
   }
 
   const sender: AlertSender = alertDryRun
@@ -173,7 +173,7 @@ export async function startAlertServer(): Promise<RunningAlertServer> {
   }
 
   const app = buildAlertApp({
-    token: alertWebhookToken,
+    token: alertSharedSecret,
     cooldownMs: ALERT_COOLDOWN_MS,
     sender,
     getReadiness: () => readinessError,
